@@ -46,11 +46,13 @@ if (BITLIB_MDSPAN)
   target_sources(bitlib-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/test-mdspan.cpp)
 endif()
 
-# ASAN throws no matter what when using Google HWY, not sure why but need to fix
-# if (NOT BITLIB_HWY)
-#     target_compile_options(bitlib-tests PUBLIC -fsanitize=address)
-#     target_link_options(bitlib-tests PUBLIC -fsanitize=address)
-# endif()
+if (BITLIB_TEST_WERROR)
+  if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+    target_compile_options(bitlib-tests PRIVATE -Werror)
+  elseif (MSVC)
+    target_compile_options(bitlib-tests PRIVATE /WX)
+  endif()
+endif()
 
 # specify test-specific libraries
 target_link_libraries(bitlib-tests PRIVATE bitlib GTest::gtest GTest::gtest_main)
